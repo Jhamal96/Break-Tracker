@@ -1,0 +1,41 @@
+name: Break Tracker Expo preview
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev/expo-break-tracker]
+    paths: ['mobile/**', 'index.html', 'kitt.html', 'tracker-tabs.css', '.github/workflows/expo-preview.yml']
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm run check
+        env:
+          EXPO_OFFLINE: '1'
+      - run: npx expo prebuild --platform android --no-install
+      - run: cd android && ./gradlew :app:assembleRelease --no-daemon
+        env:
+          NODE_ENV: production
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Break-Tracker-Expo-Android
+          path: mobile/android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
