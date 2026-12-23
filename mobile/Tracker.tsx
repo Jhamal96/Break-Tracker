@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from 'react'
-import {ActivityIndicator,Alert,Platform,Text,useColorScheme} from 'react-native'
+import {ActivityIndicator,Alert,Text,useColorScheme} from 'react-native'
 import {SafeAreaView} from 'react-native-safe-area-context'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import {WebView} from 'react-native-webview'
@@ -30,11 +30,10 @@ export default function Tracker({page}:{page:number}){
     }).catch(()=>setFailed(true))
     return ()=>{live=false}
   },[key,page])
-  return <SafeAreaView edges={['top','left','right']} style={{flex:1,backgroundColor:dark?'#101827':'#f7f8fc'}}>
+  return <SafeAreaView edges={['top','left','right']} style={{flex:1,backgroundColor:dark?'#0f172a':'#f8fafc'}}>
     {failed?<Text style={{color:dark?'white':'black'}}>Cannot load saved breaks. Reopen the app to retry.</Text>:
     !source?<ActivityIndicator/>:<WebView source={source} originWhitelist={['*']}
-      contentInsetAdjustmentBehavior="never"
-      style={{marginBottom:Platform.OS==='ios'?88:0}}
+      contentInsetAdjustmentBehavior="automatic"
       allowFileAccess={false} javaScriptCanOpenWindowsAutomatically={false}
       onShouldStartLoadWithRequest={({url})=>url==='about:blank'||url.startsWith('data:text/html')}
       onMessage={({nativeEvent})=>{

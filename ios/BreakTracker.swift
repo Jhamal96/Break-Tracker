@@ -4,16 +4,15 @@ import WebKit
 
 @main
 struct BreakTrackerApp: App {
-    @State private var glass = false
 
     var body: some Scene {
         WindowGroup {
             TabView {
                 Tab("MA / ZIP", systemImage: "stopwatch") {
-                    Tracker(page: "index", glass: $glass)
+                    Tracker(page: "index")
                 }
                 Tab("Kitt", systemImage: "car") {
-                    Tracker(page: "kitt", glass: $glass)
+                    Tracker(page: "kitt")
                 }
             }
             .tint(Color(red: 79/255, green: 70/255, blue: 229/255))
@@ -23,14 +22,12 @@ struct BreakTrackerApp: App {
 
 struct Tracker: UIViewRepresentable {
     let page: String
-    @Binding var glass: Bool
 
-    func makeCoordinator() -> Coordinator { Coordinator($glass) }
+    func makeCoordinator() -> Coordinator { Coordinator() }
 
     func makeUIView(context: Context) -> WKWebView {
         let config = WKWebViewConfiguration()
         let controller = config.userContentController
-        controller.add(context.coordinator, name: "trackerGlass")
         controller.addUserScript(WKUserScript(source: """
             document.documentElement.classList.add('native-tabs');
             document.querySelector('.tracker-download')?.setAttribute('href','https://tracker.ajdapp.org/download');
@@ -45,27 +42,10 @@ struct Tracker: UIViewRepresentable {
         return view
     }
 
-    func updateUIView(_ view: WKWebView, context: Context) {
-        context.coordinator.sync(view)
-    }
+    func updateUIView(_ view: WKWebView, context: Context) {}
 
     @MainActor
-    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
-        let glass: Binding<Bool>
-        init(_ glass: Binding<Bool>) { self.glass = glass }
-
-        func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
-            if message.frameInfo.isMainFrame, let value = message.body as? Bool {
-                glass.wrappedValue = value
-            }
-        }
-
-        func sync(_ view: WKWebView) {
-            view.evaluateJavaScript("window.dispatchEvent(new CustomEvent('tracker-appearance',{detail: \(glass.wrappedValue)}))")
-        }
-
-        func webView(_ view: WKWebView, didFinish navigation: WKNavigation!) { sync(view) }
-
+    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
         func webView(_ view: WKWebView, decidePolicyFor action: WKNavigationAction,
                      decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
             if let url = action.request.url, url.isFileURL {

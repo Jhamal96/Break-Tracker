@@ -3,8 +3,8 @@ const path = require('node:path')
 const read = file => fs.readFileSync(path.join(__dirname,file),'utf8')
 module.exports = function bundle(){
   const css = read('../tracker-tabs.css') + `
-    .ajd-opening,.tracker-tabs,#install,#install-app,a[href="/download"] {display:none!important}
-    :root {--tab-room: 12px}
+    .tracker-tabs,#install,#install-app,a[href="/download"] {display:none!important}
+    html:root {--tab-room: 12px}
     body {font-family:system-ui,sans-serif}
     button,input,select,.mission label {min-height:44px}
     input[type=checkbox],input[type=radio] {min-height:0}
@@ -14,7 +14,8 @@ module.exports = function bundle(){
     .replace(/<script src="[^"]+"><\/script>/g,'')
     .replace(/<link rel="(manifest|icon|apple-touch-icon)"[^>]*>/g,'')
     .replace('    initSupabase();','')
-    .replace(/'serviceWorker' in navigator/g,'false')
+    .replace(/const SUPABASE_(URL|KEY) = "[^"]+";/g,'const SUPABASE_$1 = "";')
+    .replace(/'serviceWorker'\s*in navigator/g,'false')
     .replaceAll('Android alerts enabled.', 'Break alerts requested.')
     .replaceAll('localStorage.', 'window.trackerStore.')
     .replace('src="/icon.svg"', 'src="data:image/svg+xml,'+encodeURIComponent(read('../icon.svg'))+'"')

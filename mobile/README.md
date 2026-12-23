@@ -5,7 +5,7 @@ Run from this directory inside the full repository. Use Node 24, then run
 Expo SDK 58 client. Use `npm run web` for a browser check.
 
 Expo Router owns the MA / ZIP and Kitt native tabs. The OS controls native
-tab materials. Liquid Glass inside each tracker starts off. The app config
+tab materials. Web controls follow system transparency preferences. The app config
 inlines the parent HTML and CSS into generated.ts before Metro starts.
 Restart Metro after changing those files. The mobile preview blocks remote
 scripts and network requests. It keeps independent AsyncStorage records for
