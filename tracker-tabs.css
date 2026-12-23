@@ -244,3 +244,41 @@ body .settings-panel .toggle-container{width:100%;justify-content:space-between}
 body .switch:focus-within{outline:2px solid var(--primary);outline-offset:3px}
 body .timer-time{overflow-wrap:anywhere}
 body .presets button:disabled,body .vehicle button:disabled,body .break-actions button:disabled{background:var(--item-bg);color:var(--quiet);opacity:1}
+
+/* Launch clock shares the tracker palette and the clock icon's blue pivot. */
+#tracker-launch{
+  --pivot:#38bdf8;
+  position:fixed;inset:0;margin:0;padding:0;border:0;max-width:none;max-height:none;
+  width:100%;height:100%;background:var(--bg);color:var(--text);
+}
+#tracker-launch::backdrop{background:transparent}
+#tracker-launch button{
+  width:100%;min-height:100%;padding:var(--pad);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:var(--gap);border-radius:0;
+  color:inherit;transform:none;transition:none;outline:none;
+  background:radial-gradient(ellipse 65vmin 58vmin at 50% 43%,var(--tab-fill),transparent),var(--bg);
+}
+#tracker-launch .launch-face{
+  display:block;width:min(61vw,39dvh,16rem);aspect-ratio:1;
+  border-radius:50%;background:var(--surface);box-shadow:inset 0 2px 3px #ffffff45,var(--lift);
+  transition:transform 130ms cubic-bezier(.23,1,.32,1);
+}
+.launch-face svg{display:block;width:100%;height:100%}
+.dial-track,.dial-sweep{stroke-width:4;stroke:var(--border)}
+.dial-sweep{stroke:var(--primary);stroke-dasharray:100;stroke-linecap:round;animation:wind-ring 1.2s cubic-bezier(.22,.75,.24,1) both}
+.dial-pin{fill:var(--pivot)}
+.dial-hour,.dial-minute,.dial-second{transform-origin:120px 120px;animation:wind-clock 950ms cubic-bezier(.23,1,.32,1) both}
+.dial-hour{transform:rotate(var(--hour));--travel:-50deg}
+.dial-minute{transform:rotate(var(--minute));--travel:-180deg}
+.dial-second{transform:rotate(var(--second));--travel:-360deg;stroke:var(--pivot);animation-duration:1.2s}
+@keyframes wind-ring{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@keyframes wind-clock{from{rotate:var(--travel)}to{rotate:0deg}}
+.launch-name{margin-top:1rem;font-size:var(--title);letter-spacing:-.035em;font-weight:700}
+.launch-action{
+  display:inline-flex;align-items:center;gap:.5rem;padding:.75rem 1.25rem;min-height:var(--tab-target);
+  color:var(--tab-ink);font-size:var(--tab-label);background:var(--surface);
+  box-shadow:var(--lift);border-radius:var(--tab-radius)
+}
+#tracker-launch button:focus-visible .launch-action{outline:2px solid var(--primary);outline-offset:3px}
+#tracker-launch button:active .launch-action{background:var(--tab-fill)}
+@media(prefers-reduced-motion:reduce){#tracker-launch[open]{display:none}}
